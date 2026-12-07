@@ -24,7 +24,7 @@ bootstrap:
 
 $(FASTPATH_LIB): $(FASTPATH_SRC)
 	@mkdir -p $(BIN_DIR) $(BUILD_DIR)
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $<
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $< -lm
 	@echo "Compiled C17 fastpath shared library: $@"
 
 lint:
