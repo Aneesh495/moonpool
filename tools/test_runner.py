@@ -24,13 +24,28 @@ def run_euphoria_test(test_rel_path):
         return False
     return True
 
+FASTPATH_SOURCES = ["tests/test_fastpath.c", "src/fastpath/fastpath.c", "src/fastpath/fastpath.h"]
+
+def fastpath_bin_stale():
+    """True when the test binary is missing or older than any of its sources."""
+    if not os.path.isfile(FASTPATH_BIN):
+        return True
+    bin_mtime = os.path.getmtime(FASTPATH_BIN)
+    return any(
+        os.path.getmtime(os.path.join(REPO_DIR, src)) > bin_mtime
+        for src in FASTPATH_SOURCES
+        if os.path.exists(os.path.join(REPO_DIR, src))
+    )
+
 def run_fastpath_suite():
     print(">> Running C17 fastpath test suite...")
-    if not os.path.isfile(FASTPATH_BIN):
+    if fastpath_bin_stale():
         os.makedirs(os.path.join(REPO_DIR, "build"), exist_ok=True)
+        # Honor CC like the Makefile does; link libm explicitly, which glibc
+        # requires for log/sqrt (macOS links it implicitly).
         build_cmd = [
-            "clang", "-std=c17", "-O3", "-Wall", "-Wextra", "-Werror", "-pedantic",
-            "-I.", "-o", FASTPATH_BIN, "tests/test_fastpath.c", "src/fastpath/fastpath.c"
+            os.environ.get("CC", "clang"), "-std=c17", "-O3", "-Wall", "-Wextra", "-Werror", "-pedantic",
+            "-I.", "-o", FASTPATH_BIN, "tests/test_fastpath.c", "src/fastpath/fastpath.c", "-lm"
         ]
         res = subprocess.run(build_cmd, cwd=REPO_DIR)
         if res.returncode != 0:
