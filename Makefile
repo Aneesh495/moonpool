@@ -12,7 +12,11 @@ LINTER := tools/lint_no_em_dash.py
 BUILD_DIR := build
 BIN_DIR := bin
 FASTPATH_SRC := src/fastpath/fastpath.c
+ifeq ($(shell uname -s),Linux)
+FASTPATH_LIB := $(BIN_DIR)/libfastpath.so
+else
 FASTPATH_LIB := $(BIN_DIR)/libfastpath.dylib
+endif
 
 .PHONY: all bootstrap test test-unit test-fastpath test-integration bench sim lint clean help
 
