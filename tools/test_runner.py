@@ -91,7 +91,8 @@ printf(1, "   -> Elapsed: %4.3f sec | Throughput: %8.1f solves/sec | Latency: %4
     os.makedirs(os.path.join(REPO_DIR, "build"), exist_ok=True)
     with open(tmp_bench, "w") as f:
         f.write(bench_code)
-    subprocess.run([RUNNER, tmp_bench], cwd=REPO_DIR)
+    if not run_euphoria_test(tmp_bench):
+        return False
 
     # 2. Snell Law Acoustic Ray Tracing Benchmark
     print("\n2. Stratified Snell Law Acoustic Ray Tracing (1,000 profiles, 100 layers each):")
@@ -119,7 +120,8 @@ printf(1, "   -> Elapsed: %4.3f sec | Throughput: %8.1f profiles/sec | Latency: 
     tmp_bench2 = os.path.join(REPO_DIR, "build", "bench_ray.ex")
     with open(tmp_bench2, "w") as f:
         f.write(bench_code2)
-    subprocess.run([RUNNER, tmp_bench2], cwd=REPO_DIR)
+    if not run_euphoria_test(tmp_bench2):
+        return False
 
     # 3. 15-State ES-EKF Kinematic Predict-Update Benchmark
     print("\n3. 15-State Error-State Extended Kalman Filter (5,000 cycles at 100 Hz):")
@@ -151,7 +153,8 @@ printf(1, "   -> Elapsed: %4.3f sec | Throughput: %8.1f filter cycles/sec | Late
     tmp_bench3 = os.path.join(REPO_DIR, "build", "bench_ekf.ex")
     with open(tmp_bench3, "w") as f:
         f.write(bench_code3)
-    subprocess.run([RUNNER, tmp_bench3], cwd=REPO_DIR)
+    if not run_euphoria_test(tmp_bench3):
+        return False
 
     print("\n================================================================================\n")
     return True
