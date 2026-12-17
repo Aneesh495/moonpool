@@ -6,6 +6,7 @@ configures standard and project include paths, and executes target scripts.
 """
 
 import os
+import shutil
 import sys
 import subprocess
 
@@ -17,7 +18,7 @@ SRC_INC = os.path.join(REPO_DIR, "src")
 def get_eui_path():
     if os.path.isfile(LOCAL_EUI) and os.access(LOCAL_EUI, os.X_OK):
         return LOCAL_EUI
-    system_eui = subprocess.run(["which", "eui"], capture_output=True, text=True).stdout.strip()
+    system_eui = shutil.which("eui")
     if system_eui and os.path.isfile(system_eui):
         return system_eui
     bootstrap_sh = os.path.join(REPO_DIR, "tools", "bootstrap.sh")

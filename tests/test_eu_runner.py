@@ -35,6 +35,26 @@ class RunnerPathTest(unittest.TestCase):
             self.assertEqual(completed.returncode, 0, completed.stderr)
             self.assertEqual(completed.stdout, "caller copy\none arg\n")
 
+    def test_packaged_interpreter_is_found_without_external_which(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            caller = Path(tmp)
+            bins = caller / "isolated-path"
+            bins.mkdir()
+            system_eui = bins / "eui"
+            system_eui.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\"\n", encoding="utf-8")
+            system_eui.chmod(0o755)
+            (caller / "sample.ex").write_text("", encoding="utf-8")
+            checkout = caller / "checkout"
+            (checkout / "tools").mkdir(parents=True)
+            shutil.copy2(ROOT / "tools/eu_runner.py", checkout / "tools/eu_runner.py")
+            completed = subprocess.run(
+                [sys.executable, str(checkout / "tools/eu_runner.py"), "sample.ex", "one arg"],
+                cwd=caller, env={**os.environ, "PATH": str(bins)}, capture_output=True,
+                text=True, timeout=10,
+            )
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            self.assertEqual(completed.stdout.splitlines()[-2:], [str(caller / "sample.ex"), "one arg"])
+
 
 if __name__ == "__main__":
     unittest.main()
