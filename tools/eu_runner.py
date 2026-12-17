@@ -38,7 +38,7 @@ def run_script(script_path, args=None):
         cmd.extend(["-I", LOCAL_INC])
     cmd.extend(["-I", SRC_INC])
     cmd.extend(["-I", REPO_DIR])
-    cmd.append(script_path)
+    cmd.append(os.path.abspath(script_path))
     cmd.extend(args)
     
     env = os.environ.copy()
