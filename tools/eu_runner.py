@@ -20,7 +20,7 @@ def get_eui_path():
         return LOCAL_EUI
     system_eui = shutil.which("eui")
     if system_eui and os.path.isfile(system_eui):
-        return system_eui
+        return os.path.abspath(system_eui)
     bootstrap_sh = os.path.join(REPO_DIR, "tools", "bootstrap.sh")
     if os.path.isfile(bootstrap_sh):
         print("[eu_runner] eui not found, running bootstrap.sh...")
