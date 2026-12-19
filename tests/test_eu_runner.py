@@ -35,6 +35,26 @@ class RunnerPathTest(unittest.TestCase):
             self.assertEqual(completed.returncode, 0, completed.stderr)
             self.assertEqual(completed.stdout, "caller copy\none arg\n")
 
+    def test_relative_path_interpreter_survives_the_checkout_directory_switch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            outer = Path(tmp)
+            checkout = outer / "checkout"
+            caller = outer / "caller"
+            (checkout / "tools").mkdir(parents=True)
+            (caller / "tool-bin").mkdir(parents=True)
+            shutil.copy2(ROOT / "tools/eu_runner.py", checkout / "tools/eu_runner.py")
+            eui = caller / "tool-bin" / "eui"
+            eui.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\"\n", encoding="utf-8")
+            eui.chmod(0o755)
+            (caller / "sample.ex").touch()
+            completed = subprocess.run(
+                [sys.executable, str(checkout / "tools/eu_runner.py"), "sample.ex", "argument"],
+                cwd=caller, env={**os.environ, "PATH": "tool-bin"},
+                capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            self.assertEqual(completed.stdout.splitlines()[-2:], [str(caller / "sample.ex"), "argument"])
+
     def test_packaged_interpreter_is_found_without_external_which(self):
         with tempfile.TemporaryDirectory() as tmp:
             caller = Path(tmp)
